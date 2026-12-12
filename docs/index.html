@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docs Responde — pergunte aos documentos da empresa</title>
+<meta name="description" content="Assistente de IA Aplicada que responde só com base nos documentos da empresa, citando a fonte. Sem base documental, ele se recusa a inventar. Tudo roda no seu navegador.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='10' fill='%232B2140'/%3E%3Crect x='14' y='34' width='36' height='10' fill='%23FFD84D'/%3E%3Ctext x='32' y='30' font-family='Georgia,serif' font-size='24' fill='%23F6F1E7' text-anchor='middle'%3EDR%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+<script src="frame-buster.js"></script>
+</head>
+<body>
+<header class="topo">
+  <div class="selo" aria-hidden="true">DR</div>
+  <div>
+    <h1>Docs <span class="marcador">Responde</span></h1>
+    <p class="subtitulo">Pergunte aos documentos da empresa. Cada resposta cita a fonte — e sem base documental, ele se recusa a inventar.</p>
+  </div>
+  <div class="selo-estado" id="estado-indice">indexando…</div>
+</header>
+
+<main>
+  <section class="coluna coluna-pergunta" aria-labelledby="titulo-pergunta">
+    <h2 id="titulo-pergunta">1 · Pergunte</h2>
+    <label class="rotulo" for="pergunta">Sua pergunta sobre as políticas internas</label>
+    <textarea id="pergunta" rows="3" maxlength="2000" placeholder="Ex.: Quantos dias de férias eu tenho direito?"></textarea>
+    <div class="acoes">
+      <button id="botao-perguntar" type="button">Perguntar aos documentos</button>
+    </div>
+    <p class="rotulo">Experimente também:</p>
+    <div class="sugestoes" id="sugestoes"></div>
+    <details class="adicionar">
+      <summary>Indexar um documento seu (fica só no seu navegador)</summary>
+      <label class="rotulo" for="novo-nome">Nome do documento</label>
+      <input id="novo-nome" type="text" maxlength="80" placeholder="politica-de-home-office.md">
+      <label class="rotulo" for="novo-texto">Texto (use ## para separar seções)</label>
+      <textarea id="novo-texto" rows="6" maxlength="200000" placeholder="## Home office&#10;&#10;O trabalho remoto é permitido até 3 dias por semana…"></textarea>
+      <button id="botao-adicionar" type="button" class="secundario">Adicionar ao índice</button>
+      <p class="nota" id="nota-adicionar" role="status"></p>
+    </details>
+  </section>
+
+  <section class="coluna coluna-resposta" aria-labelledby="titulo-resposta">
+    <h2 id="titulo-resposta">2 · Resposta fundamentada</h2>
+    <div id="resposta" class="resposta vazia">
+      <p>Faça uma pergunta para ver a resposta com as fontes citadas e destacadas ao lado.</p>
+    </div>
+    <div class="medidor" id="medidor" hidden>
+      <span>Confiança</span>
+      <div class="barra"><div class="barra-preenchimento" id="barra-confianca"></div></div>
+      <strong id="valor-confianca"></strong>
+    </div>
+    <h3>Fontes recuperadas (BM25)</h3>
+    <ol id="fontes" class="fontes"></ol>
+  </section>
+
+  <section class="coluna coluna-docs" aria-labelledby="titulo-docs">
+    <h2 id="titulo-docs">3 · Documentos indexados</h2>
+    <div id="documentos"></div>
+  </section>
+</main>
+
+<footer>
+  <p>Docs Responde · IA Aplicada com LangChain (Python) + busca BM25 auditável · a demo roda 100% no navegador, sem enviar nada para servidor · <a href="https://github.com/ManoelVictorD/docs-responde">código no GitHub</a></p>
+  <p class="rodape-pilares">IA Aplicada · Dados · Cloud · LGPD · Cybersecurity</p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
