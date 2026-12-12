@@ -104,7 +104,10 @@ def _chamar_modelo(pergunta: str, fontes: list[ResultadoBusca]) -> str:
                 ],
             },
         )
-        return str(dados.get("message", {}).get("content", ""))
+        mensagem = dados.get("message")
+        if not isinstance(mensagem, dict):
+            raise ValueError("Resposta do Ollama fora do formato esperado.")
+        return str(mensagem.get("content", ""))
     if provedor == "generico":
         base = _validar_url(os.environ["DOCS_RESPONDE_API_URL"])
         chave = os.environ["DOCS_RESPONDE_API_KEY"]
@@ -120,8 +123,13 @@ def _chamar_modelo(pergunta: str, fontes: list[ResultadoBusca]) -> str:
             },
             {"Authorization": f"Bearer {chave}"},
         )
-        escolhas = dados.get("choices") or [{}]
-        return str(escolhas[0].get("message", {}).get("content", ""))
+        escolhas = dados.get("choices")
+        if not isinstance(escolhas, list) or not escolhas or not isinstance(escolhas[0], dict):
+            raise ValueError("Resposta do provedor fora do formato esperado.")
+        mensagem = escolhas[0].get("message")
+        if not isinstance(mensagem, dict):
+            raise ValueError("Resposta do provedor fora do formato esperado.")
+        return str(mensagem.get("content", ""))
     raise ValueError(f"Provedor desconhecido: {provedor}")
 
 
@@ -145,6 +153,6 @@ def redigir(pergunta: str, fontes: list[ResultadoBusca]) -> str | None:
         return None
     try:
         bruto = _chamar_modelo(pergunta, fontes)
-    except (OSError, ValueError, KeyError, json.JSONDecodeError):
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, json.JSONDecodeError):
         return None  # falha do provedor nunca quebra a resposta
     return validar_redacao(bruto, fontes)

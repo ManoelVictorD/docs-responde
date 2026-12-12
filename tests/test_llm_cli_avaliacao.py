@@ -75,3 +75,22 @@ def test_cli_avaliar_e_catalogo(capsys):
 def test_cli_erro_de_entrada(capsys):
     assert main(["perguntar", "--docs", "/nao/existe", "oi?"]) == 2
     assert "Erro" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    "provedor,payload",
+    [
+        ("generico", {"choices": "x"}),
+        ("generico", {"choices": ["x"]}),
+        ("generico", {"choices": [{"message": "x"}]}),
+        ("ollama", {"message": "x"}),
+    ],
+)
+def test_resposta_malformada_do_provedor_cai_para_extrativo(monkeypatch, assistente, provedor, payload):
+    # Auditoria 12/12: resposta fora do formato derrubava com AttributeError
+    # em vez de cair para a resposta extrativa (A10).
+    monkeypatch.setenv("DOCS_RESPONDE_PROVEDOR", provedor)
+    monkeypatch.setenv("DOCS_RESPONDE_API_URL", "https://api.exemplo.com/v1")
+    monkeypatch.setenv("DOCS_RESPONDE_API_KEY", "chave-de-teste")
+    monkeypatch.setattr(llm, "_post_json", lambda *a, **k: payload)
+    assert llm.redigir("pergunta", assistente.indice.buscar("férias")) is None

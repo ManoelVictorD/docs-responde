@@ -246,6 +246,11 @@ function iniciar() {
   document.getElementById("botao-adicionar").addEventListener("click", () => {
     const nome = document.getElementById("novo-nome").value.trim() || "documento-meu.md";
     const texto = document.getElementById("novo-texto").value.trim();
+    if (texto.length > 2000000) {
+      document.getElementById("nota-adicionar").textContent =
+        "Documento grande demais (máximo 2 MB, igual ao limite da CLI).";
+      return;
+    }
     const nota = document.getElementById("nota-adicionar");
     if (!texto) {
       nota.textContent = "Cole o texto do documento antes de adicionar.";

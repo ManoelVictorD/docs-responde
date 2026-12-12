@@ -26,6 +26,8 @@ banco de dados, sem coleta de dados de usuário.
 | Cadeia de suprimentos | Dependências travadas (`uv.lock`), pip-audit, Trivy, Socket Firewall, Dependabot, Actions fixadas por SHA + `actions.lock` verificado, zizmor, Scorecard, Dependency Review em PR |
 | Site publicado vulnerável | ZAP DAST semanal contra o Pages; `security.txt`; console do navegador silencioso verificado |
 
+- **Canary token (A49):** PLANTADA 12/12 — URL: http://canarytokens.com/images/xy3goelywpe2t4764408h0f4l/submit.aspx, alerta para victorduarterabelo@gmail.com (tipo URL, nunca credencial). Se ela for acessada, alguém está bisbilhotando o repositório.
+
 ## Fora de escopo / não aplicável
 
 - Container: não há imagem Docker (CLI + site estático).

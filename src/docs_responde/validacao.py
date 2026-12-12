@@ -51,7 +51,10 @@ def resolver_documentos(caminho: str | Path) -> list[Path]:
 
 
 def ler_documento(caminho: Path) -> str:
-    dados = caminho.read_bytes()
+    # Leitura limitada: nunca carregar o arquivo inteiro antes do teto
+    # (um arquivo gigante esgotaria a memória antes da recusa — A10/A20).
+    with caminho.open("rb") as arquivo:
+        dados = arquivo.read(MAX_CARACTERES_DOCUMENTO + 1)
     if len(dados) > MAX_CARACTERES_DOCUMENTO:
         raise EntradaInvalida(
             f"{caminho.name}: documento grande demais (máximo {MAX_CARACTERES_DOCUMENTO} bytes)."

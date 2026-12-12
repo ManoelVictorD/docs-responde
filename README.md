@@ -126,6 +126,7 @@ uv run bandit -r src
   Scorecard, ZAP DAST semanal e lockfile de Actions verificado.
 - Demo com CSP restritiva, frame-buster e texto do usuário só via
   `textContent` (sem `innerHTML`).
+- **Canary token (A49):** tripwire de detecção — http://canarytokens.com/images/xy3goelywpe2t4764408h0f4l/submit.aspx — se alguém acessar essa URL, um alerta vai para o e-mail de monitoramento do mantenedor.
 - Relato de vulnerabilidade: ver [`SECURITY.md`](SECURITY.md) e o
   [`THREAT-MODEL.md`](THREAT-MODEL.md).
 
