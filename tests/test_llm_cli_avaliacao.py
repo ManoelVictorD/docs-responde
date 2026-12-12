@@ -86,7 +86,9 @@ def test_cli_erro_de_entrada(capsys):
         ("ollama", {"message": "x"}),
     ],
 )
-def test_resposta_malformada_do_provedor_cai_para_extrativo(monkeypatch, assistente, provedor, payload):
+def test_resposta_malformada_do_provedor_cai_para_extrativo(
+    monkeypatch, assistente, provedor, payload
+):
     # Auditoria 12/12: resposta fora do formato derrubava com AttributeError
     # em vez de cair para a resposta extrativa (A10).
     monkeypatch.setenv("DOCS_RESPONDE_PROVEDOR", provedor)
