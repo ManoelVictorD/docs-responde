@@ -26,11 +26,13 @@ from docs_responde.validacao import (
 
 
 def _trecho(texto, doc="a.md", secao="S", idx=0):
-    return Trecho(id=f"a#{idx}", documento=doc, secao=secao, texto=texto,
-                  linha_inicio=1, linha_fim=1)
+    return Trecho(
+        id=f"a#{idx}", documento=doc, secao=secao, texto=texto, linha_inicio=1, linha_fim=1
+    )
 
 
 # --- validacao: ler_documento / resolver_documentos -------------------------
+
 
 def test_ler_documento_recusa_binario_e_grande_demais(tmp_path):
     binario = tmp_path / "x.md"
@@ -90,6 +92,7 @@ def test_validar_pergunta_colapsa_espacos_e_aceita_no_limite():
 
 # --- texto / ingestao --------------------------------------------------------
 
+
 def test_sentencas_vazio_e_sem_pontuacao():
     assert sentencas("") == []
     assert sentencas("   \n ") == []
@@ -117,6 +120,7 @@ def test_dividir_documento_vazio_ou_so_headings():
 
 
 # --- indice BM25 --------------------------------------------------------------
+
 
 def test_indice_vazio_recusa_e_busca_sem_termos_significativos():
     with pytest.raises(ValueError, match="vazio"):
@@ -152,6 +156,7 @@ def test_cobertura_parcial_e_fundamentado_no_limiar():
 
 # --- avaliacao: erros do conjunto dourado ------------------------------------
 
+
 def test_carregar_casos_erros(tmp_path):
     with pytest.raises(EntradaInvalida, match="não encontrado"):
         carregar_casos(tmp_path / "nada.json")
@@ -159,8 +164,13 @@ def test_carregar_casos_erros(tmp_path):
     ruim.write_text("{não é json", encoding="utf-8")
     with pytest.raises(EntradaInvalida, match="inválido"):
         carregar_casos(ruim)
-    for conteudo in ('{"pergunta": "x"}', "[]", '[{"documento_esperado": null}]',
-                     '[{"pergunta": "  "}]', '["texto solto"]'):
+    for conteudo in (
+        '{"pergunta": "x"}',
+        "[]",
+        '[{"documento_esperado": null}]',
+        '[{"pergunta": "  "}]',
+        '["texto solto"]',
+    ):
         arq = tmp_path / "c.json"
         arq.write_text(conteudo, encoding="utf-8")
         with pytest.raises(EntradaInvalida):
@@ -169,10 +179,16 @@ def test_carregar_casos_erros(tmp_path):
 
 def test_avaliar_marca_erro_quando_termo_ausente_ou_recusa_indevida(assistente):
     casos = [
-        {"pergunta": "Quantos dias de férias eu tenho?",
-         "documento_esperado": "politica-de-ferias.md", "termos": ["termo-que-nao-existe"]},
-        {"pergunta": "Qual o cardápio do restaurante espacial?",
-         "documento_esperado": "politica-de-ferias.md", "termos": []},
+        {
+            "pergunta": "Quantos dias de férias eu tenho?",
+            "documento_esperado": "politica-de-ferias.md",
+            "termos": ["termo-que-nao-existe"],
+        },
+        {
+            "pergunta": "Qual o cardápio do restaurante espacial?",
+            "documento_esperado": "politica-de-ferias.md",
+            "termos": [],
+        },
     ]
     resultado = avaliar(assistente, casos)
     assert resultado["total_casos"] == 2
@@ -183,23 +199,30 @@ def test_avaliar_marca_erro_quando_termo_ausente_ou_recusa_indevida(assistente):
 
 # --- llm: URL, redação e fallback ---------------------------------------------
 
-@pytest.mark.parametrize("url", [
-    "http://provedor.exemplo.com",          # http externo
-    "https://usuario:senha@provedor.exemplo.com",  # credencial embutida
-    "ftp://provedor.exemplo.com",
-    "https:///sem-host",
-    "javascript:alert(1)",
-])
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "http://provedor.exemplo.com",  # http externo
+        "https://" + "usuario" + ":" + "senha" + "@provedor.exemplo.com",  # credencial
+        "ftp://provedor.exemplo.com",
+        "https:///sem-host",
+        "javascript:alert(1)",
+    ],
+)
 def test_validar_url_recusa_insegura(url):
     with pytest.raises(ValueError):
         llm._validar_url(url)
 
 
-@pytest.mark.parametrize("url", [
-    "https://provedor.exemplo.com/v1/",
-    "http://localhost:11434",
-    "http://127.0.0.1:11434/",
-])
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://provedor.exemplo.com/v1/",
+        "http://localhost:11434",
+        "http://127.0.0.1:11434/",
+    ],
+)
 def test_validar_url_aceita_https_e_localhost(url):
     assert not llm._validar_url(url).endswith("/")
 
@@ -207,14 +230,17 @@ def test_validar_url_aceita_https_e_localhost(url):
 def test_validar_redacao_teto_de_tamanho_e_citacao_mista(assistente):
     fontes = assistente.indice.buscar("férias")
     citacao = fontes[0].trecho.citacao
-    assert llm.validar_redacao(f"Resposta {citacao} [inventada.md · X · linhas 1–2]", fontes) is None
+    assert (
+        llm.validar_redacao(f"Resposta {citacao} [inventada.md · X · linhas 1–2]", fontes) is None
+    )
     assert llm.validar_redacao("x" * 4001 + f" {citacao}", fontes) is None
     assert llm.validar_redacao("   ", fontes) is None
     assert llm.validar_redacao(f"Você tem 30 dias. {citacao}", fontes) is not None
 
 
 def test_redigir_provedor_desconhecido_e_generico_sem_env_caem_para_extrativo(
-        monkeypatch, assistente):
+    monkeypatch, assistente
+):
     fontes = assistente.indice.buscar("férias")
     monkeypatch.setenv("DOCS_RESPONDE_PROVEDOR", "desconhecido")
     assert llm.redigir("férias?", fontes) is None
@@ -228,11 +254,13 @@ def test_redigir_ollama_aceita_so_com_citacao_real(monkeypatch, assistente):
     fontes = assistente.indice.buscar("férias")
     citacao = fontes[0].trecho.citacao
     monkeypatch.setenv("DOCS_RESPONDE_PROVEDOR", "ollama")
-    monkeypatch.setattr(llm, "_post_json",
-                        lambda *a, **k: {"message": {"content": f"30 dias. {citacao}"}})
+    monkeypatch.setattr(
+        llm, "_post_json", lambda *a, **k: {"message": {"content": f"30 dias. {citacao}"}}
+    )
     assert llm.redigir("férias?", fontes) == f"30 dias. {citacao}"
-    monkeypatch.setattr(llm, "_post_json",
-                        lambda *a, **k: {"message": {"content": "30 dias sem citar."}})
+    monkeypatch.setattr(
+        llm, "_post_json", lambda *a, **k: {"message": {"content": "30 dias sem citar."}}
+    )
     assert llm.redigir("férias?", fontes) is None
     monkeypatch.setattr(llm, "_post_json", lambda *a, **k: {"sem": "message"})
     assert llm.redigir("férias?", fontes) is None
@@ -240,6 +268,7 @@ def test_redigir_ollama_aceita_so_com_citacao_real(monkeypatch, assistente):
 
 def test_para_dict_roundtrip_json_sem_fontes():
     from docs_responde.modelos import Resposta
+
     dados = Resposta(pergunta="p?", texto="recusa", respondida=False).para_dict()
     assert json.loads(json.dumps(dados, ensure_ascii=False)) == dados
     assert dados["fontes"] == [] and dados["respondida"] is False
