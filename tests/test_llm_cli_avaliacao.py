@@ -110,14 +110,10 @@ def test_validar_redacao_recusa_invencao_com_uma_citacao_valida(assistente):
     fontes, citacao = _fonte_ferias_30(assistente)
     # O caso da auditoria: texto inventado com uma única citação real no fim.
     assert (
-        llm.validar_redacao(
-            f"Você tem férias. Você também ganha bônus anual. {citacao}", fontes
-        )
+        llm.validar_redacao(f"Você tem férias. Você também ganha bônus anual. {citacao}", fontes)
         is None
     )
-    assert (
-        llm.validar_redacao(f"Você tem férias {citacao}. E ganha bônus anual.", fontes) is None
-    )
+    assert llm.validar_redacao(f"Você tem férias {citacao}. E ganha bônus anual.", fontes) is None
     assert (
         llm.validar_redacao(f"- Você tem férias {citacao}\n- Bônus garantido para todos", fontes)
         is None

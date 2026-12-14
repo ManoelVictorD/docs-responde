@@ -119,9 +119,7 @@ def _post_json(url: str, payload: dict, cabecalhos: dict | None = None) -> dict:
 
 
 def _chamar_modelo(pergunta: str, fontes: list[ResultadoBusca]) -> str:
-    trechos = "\n\n".join(
-        f"{r.trecho.citacao}\n{_neutralizar(r.trecho.texto)}" for r in fontes
-    )
+    trechos = "\n\n".join(f"{r.trecho.citacao}\n{_neutralizar(r.trecho.texto)}" for r in fontes)
     mensagens = PROMPT.format_messages(trechos=trechos, pergunta=_neutralizar(pergunta))
     provedor = provedor_configurado()
     modelo = os.environ.get("DOCS_RESPONDE_MODELO", "llama3.1")
