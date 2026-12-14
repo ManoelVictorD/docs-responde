@@ -3,8 +3,13 @@
 Sem modelo configurado, o assistente responde de forma extrativa e
 local — demo testável sem chave paga. Com modelo, ele só *redige* a
 partir dos trechos recuperados: a saída é validada em código e só é
-aceita se citar exclusivamente fontes recuperadas. Qualquer desvio
-(citação inventada, sem citação, erro de rede) cai para o extrativo.
+aceita se CADA frase citar exclusivamente fontes recuperadas (e todo
+número da frase constar da fonte citada). Qualquer desvio (citação
+inventada, frase sem citação, erro de rede) cai para o extrativo.
+Atenção à privacidade: o provedor ``generico`` envia os trechos
+recuperados (documentos internos) ao endpoint externo configurado pelo
+operador — quem opera decide se isso é aceitável para o corpus (LGPD);
+o padrão extrativo e o Ollama local não enviam nada para fora.
 
 Provedores (``DOCS_RESPONDE_PROVEDOR``):
 - ``extrativo`` (padrão): nenhum modelo; resposta montada dos trechos.
@@ -52,6 +57,19 @@ PROMPT = ChatPromptTemplate.from_messages(
 )
 
 
+_MARCA_TRECHOS = re.compile(r"<\s*/?\s*TRECHOS\s*>", re.IGNORECASE)
+
+
+def _neutralizar(texto: str) -> str:
+    """Neutraliza as marcas do bloco de dado dentro de trecho/pergunta.
+
+    Sem isso, um documento com ``</TRECHOS>`` fecha o bloco de DADO e o
+    resto vira "instrução" para o modelo (injeção indireta, auditoria
+    14/12). A marca vira texto inerte visível, sem apagar o conteúdo.
+    """
+    return _MARCA_TRECHOS.sub("[marca TRECHOS removida]", texto)
+
+
 def provedor_configurado() -> str:
     return os.environ.get("DOCS_RESPONDE_PROVEDOR", "extrativo").strip().lower()
 
@@ -69,13 +87,28 @@ def _validar_url(url: str) -> str:
     return url.rstrip("/")
 
 
+class _SemRedirect(urllib.request.HTTPRedirectHandler):
+    """Redirect NUNCA é seguido (auditoria 14/12).
+
+    O comportamento padrão do urllib reenvia os cabeçalhos — inclusive
+    ``Authorization`` — para o destino do redirect, que pode ser outro
+    host (vazamento da chave do provedor) ou rede interna (SSRF). A API
+    do provedor não precisa redirecionar: 3xx vira erro e a resposta cai
+    para o extrativo.
+    """
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):  # noqa: ANN001, ANN202
+        return None
+
+
 def _post_json(url: str, payload: dict, cabecalhos: dict | None = None) -> dict:
     corpo = json.dumps(payload).encode("utf-8")
     pedido = urllib.request.Request(url, data=corpo, method="POST")  # noqa: S310
     pedido.add_header("Content-Type", "application/json")
     for chave, valor in (cabecalhos or {}).items():
         pedido.add_header(chave, valor)
-    with urllib.request.urlopen(pedido, timeout=_TIMEOUT) as resposta:  # noqa: S310 # nosec B310
+    abridor = urllib.request.build_opener(_SemRedirect)
+    with abridor.open(pedido, timeout=_TIMEOUT) as resposta:  # noqa: S310 # nosec B310
         bruto = resposta.read(_MAX_RESPOSTA + 1)
     if len(bruto) > _MAX_RESPOSTA:
         raise ValueError("Resposta do provedor grande demais.")
@@ -86,8 +119,10 @@ def _post_json(url: str, payload: dict, cabecalhos: dict | None = None) -> dict:
 
 
 def _chamar_modelo(pergunta: str, fontes: list[ResultadoBusca]) -> str:
-    trechos = "\n\n".join(f"{r.trecho.citacao}\n{r.trecho.texto}" for r in fontes)
-    mensagens = PROMPT.format_messages(trechos=trechos, pergunta=pergunta)
+    trechos = "\n\n".join(
+        f"{r.trecho.citacao}\n{_neutralizar(r.trecho.texto)}" for r in fontes
+    )
+    mensagens = PROMPT.format_messages(trechos=trechos, pergunta=_neutralizar(pergunta))
     provedor = provedor_configurado()
     modelo = os.environ.get("DOCS_RESPONDE_MODELO", "llama3.1")
     if provedor == "ollama":
@@ -133,17 +168,61 @@ def _chamar_modelo(pergunta: str, fontes: list[ResultadoBusca]) -> str:
     raise ValueError(f"Provedor desconhecido: {provedor}")
 
 
+_NUMERO = re.compile(r"\d+(?:[.,]\d+)?")
+_RECUSA_EXATA = "Não encontrei essa informação nos documentos."
+
+
+def _frases(linha: str) -> list[str]:
+    """Divide a linha em frases; citação solta após o ponto cola na frase anterior."""
+    partes = [p.strip() for p in re.split(r"(?<=[.!?])\s+", linha.strip()) if p.strip()]
+    frases: list[str] = []
+    for parte in partes:
+        if frases and _CITACAO.fullmatch(parte.rstrip(".")):
+            frases[-1] = f"{frases[-1]} {parte}"
+        else:
+            frases.append(parte)
+    return frases
+
+
 def validar_redacao(texto: str, fontes: list[ResultadoBusca]) -> str | None:
-    """Aceita a redação só se citar apenas fontes recuperadas (anti-invenção)."""
+    """Aceita a redação só se CADA frase citar fonte recuperada.
+
+    Auditoria 14/12: antes bastava uma citação válida em qualquer lugar —
+    texto inventado com uma citação real no fim era aceito como
+    fundamentado. Agora: cada linha/frase precisa de ≥1 citação, toda
+    citação precisa ser de fonte recuperada e todo número da frase
+    precisa constar do texto da fonte citada naquela frase (invenção de
+    prazo/valor com citação real também cai). Qualquer desvio descarta a
+    redação inteira e o assistente responde de forma extrativa. Isto é
+    mitigação estrutural, não prova semântica: uma frase pode citar a
+    fonte certa e ainda assim distorcê-la sem número — por isso a
+    resposta extrativa continua sendo o padrão e as fontes vão junto.
+    """
     limpo = texto.strip()
     if not limpo or len(limpo) > 4_000:
         return None
-    permitidas = {r.trecho.citacao.strip("[]") for r in fontes}
-    citadas = _CITACAO.findall(limpo)
-    if not citadas:
+    if limpo == _RECUSA_EXATA:
+        return limpo
+    por_citacao = {r.trecho.citacao.strip("[]"): r.trecho.texto for r in fontes}
+    if not por_citacao:
         return None
-    if any(c.strip() not in permitidas for c in citadas):
-        return None  # citação inventada: descarta a redação inteira
+    for linha in limpo.splitlines():
+        linha = re.sub(r"^(?:[-*•]\s+|\d+[.)]\s+)", "", linha.strip()).strip()
+        if not linha:
+            continue
+        for frase in _frases(linha):
+            citadas = [c.strip() for c in _CITACAO.findall(frase)]
+            if not citadas:
+                return None  # frase/afirmação sem citação: invenção possível
+            if any(c not in por_citacao for c in citadas):
+                return None  # citação inventada
+            sem_citacao = _CITACAO.sub("", frase)
+            numeros = _NUMERO.findall(sem_citacao)
+            if numeros:
+                texto_fontes = " ".join(por_citacao[c] for c in citadas)
+                numeros_fontes = set(_NUMERO.findall(texto_fontes))
+                if any(n not in numeros_fontes for n in numeros):
+                    return None  # número que não consta da fonte citada
     return limpo
 
 

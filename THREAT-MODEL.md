@@ -14,11 +14,11 @@ banco de dados, sem coleta de dados de usuário.
 
 | Ameaça | Controle |
 |---|---|
-| LLM01 — Injeção de prompt via documento ("ignore as instruções…") | Documento é dado delimitado (`<TRECHOS>`), nunca instrução; no modo extrativo não há modelo para injetar; no modo com modelo, a saída é validada em código |
-| LLM05 — Saída do modelo não confiável / citação inventada | Validação estrita: redação sem citação ou com citação fora das fontes recuperadas é descartada e a extrativa assume (`llm.validar_redacao`) |
+| LLM01 — Injeção de prompt via documento ("ignore as instruções…") | Documento é dado delimitado (`<TRECHOS>`), nunca instrução; marcas `<TRECHOS>`/`</TRECHOS>` dentro de trecho e pergunta são neutralizadas antes de montar o prompt (`llm._neutralizar`, auditoria 14/12); no modo extrativo não há modelo para injetar; no modo com modelo, a saída é validada em código |
+| LLM05 — Saída do modelo não confiável / citação inventada | Validação estrita por frase (`llm.validar_redacao`, auditoria 14/12): cada frase precisa citar fonte recuperada e todo número precisa constar da fonte citada; qualquer desvio descarta a redação inteira e a extrativa assume. Limite honesto: é mitigação estrutural, não prova semântica — frase citada pode ainda distorcer a fonte sem número; por isso o padrão é extrativo e as fontes acompanham a resposta |
 | Alucinação confiante (responder sem base) | Trava anti-alucinação: cobertura mínima de termos no melhor trecho, senão recusa explícita (`indice.fundamentado`) |
 | LLM02/LLM08 — Vazamento de documento para fora | Padrão extrativo 100% local; Ollama local mantém o documento na máquina; endpoint externo só se o operador configurar, com https obrigatório |
-| SSRF via URL do provedor | Esquema validado: https, ou http só em localhost; sem credencial embutida na URL; timeout de 30 s; resposta limitada a 20 KB |
+| SSRF / vazamento de chave via redirect do provedor | Esquema validado: https, ou http só em localhost; sem credencial embutida; redirect NUNCA é seguido (`_SemRedirect`) — 3xx vira erro, sem reenviar `Authorization` para outro host nem alcançar rede interna via redirect; timeout de 30 s; resposta limitada a 20 KB |
 | Path traversal / symlink para fora da base | `resolver_documentos` ignora symlinks e exige caminho dentro da raiz; extensões restritas a .txt/.md |
 | DoS por entrada gigante | Limites: 500 documentos, 2 MB/documento, pergunta de 2.000 caracteres, binário recusado |
 | XSS na demo | CSP restritiva sem script inline; todo texto do usuário via `textContent`; frame-buster contra clickjacking (Pages não permite header) |
@@ -59,7 +59,7 @@ Nível ASVS (A58): L2 (login/dados ou MCP/IA). Achado mapeia ASVS+OWASP+CWE.
 Evidência automatizada presente: Gitleaks+TruffleHog `--results=verified,unknown` (action injeta `--fail`; repetir a flag quebra o CLI — provado em log 13/12); SBOM CycloneDX em CI; ZAP baseline agendado; fuzz em CI; uptime horário Pages (A28); console silencioso A39 em CI.
 KEV∩inventário (A60): catálogo CISA KEV 2026.12.11 (11/12/2026) × alertas
 Dependabot abertos = **0 matches** em 13/12/2026 (alertas abertos: 0).
-SLSA (A61): sem release pública binária: N/A registrado (A61); SBOM em CI cobre o inventário. LLM/agente (A59): MCP/IA presente: conteúdo lido é entrada não confiável, allowlist de tools, log de tool-call, eval adversarial nos testes do repo (A59); promptfoo/garak/PyRIT ficam como camada de release.
+SLSA (A61): sem release pública binária: N/A registrado (A61); SBOM em CI cobre o inventário. LLM/agente (A59): há modelo de linguagem opcional, mas NÃO há tools, MCP nem memória de agente no código — allowlist de tools/log de tool-call não existem porque a superfície não existe (reclassificado na auditoria 14/12). Conteúdo lido é entrada não confiável: delimitador neutralizado, validação de redação por frase e eval adversarial nos testes do repo; promptfoo/garak/PyRIT ficam como camada de release.
 Humano (A63): callback em número conhecido + dupla aprovação para mudança
 sensível; voz/vídeo/rosto não autenticam. Resposta (A64): plano em
 `INCIDENT-RESPONSE.md`; tabletop simulado registrado em 13/12/2026,
@@ -75,7 +75,7 @@ superfície inexistente — probabilidade baixa nunca exclui ameaça.
 | 3 | Supply chain/pacote malicioso | aplicável | controles da baseline + evidência em CI (ver acima) |
 | 4 | Injection | aplicável | controles da baseline + evidência em CI (ver acima) |
 | 5 | XSS | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 6 | SSRF | N/A | superfície inexistente neste repo (backend/mcp) — nunca por improbabilidade |
+| 6 | SSRF | aplicável | URL do provedor é do operador (https, http só localhost, sem credencial embutida) e redirect nunca é seguido (`_SemRedirect` em `llm.py`, teste com servidor local) — sem vazamento de `Authorization` cross-host |
 | 7 | Auth quebrada/credential stuffing | N/A | superfície inexistente neste repo (auth) — nunca por improbabilidade |
 | 8 | Phishing/deepfake IA (humano) | aplicável | controles da baseline + evidência em CI (ver acima) |
 | 9 | Segredo vazado | aplicável | controles da baseline + evidência em CI (ver acima) |
@@ -84,8 +84,8 @@ superfície inexistente — probabilidade baixa nunca exclui ameaça.
 | 12 | XXE/zip-slip | N/A | superfície inexistente neste repo (backend/desktop) — nunca por improbabilidade |
 | 13 | Rate limit/custo/DoS | aplicável | controles da baseline + evidência em CI (ver acima) |
 | 14 | Prompt injection | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 15 | Excessive agency/tool misuse MCP | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 16 | Tool poisoning/memória/RAG | aplicável | controles da baseline + evidência em CI (ver acima) |
+| 15 | Excessive agency/tool misuse MCP | N/A | superfície inexistente neste repo: não há tools, MCP nem agente com ações — o modelo só redige texto validado (auditoria 14/12) |
+| 16 | Tool poisoning/memória/RAG | aplicável (só corpus RAG) | sem tools nem memória; o envenenamento possível é do corpus indexado: documento é dado delimitado e neutralizado, redação validada por frase com citação e número conferidos, fallback extrativo |
 | 17 | Vazamento prompt/PII em LLM | aplicável | controles da baseline + evidência em CI (ver acima) |
 | 18 | Modelo ML malicioso/pickle | aplicável | controles da baseline + evidência em CI (ver acima) |
 | 19 | CI/CD poisoning/PPE | aplicável | controles da baseline + evidência em CI (ver acima) |
@@ -98,7 +98,7 @@ superfície inexistente — probabilidade baixa nunca exclui ameaça.
 | 26 | Desktop auto-update/segredo binário | N/A | superfície inexistente neste repo (desktop) — nunca por improbabilidade |
 | 27 | Insider/offboarding | aplicável | controles da baseline + evidência em CI (ver acima) |
 | 28 | Físico: tela/dispositivo | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 29 | Privacidade/LGPD/RIPD | N/A | superfície inexistente neste repo (auth/backend/dados) — nunca por improbabilidade |
+| 29 | Privacidade/LGPD/RIPD | aplicável | documentos internos podem conter dado pessoal; padrão extrativo e Ollama são 100% locais, mas o provedor `generico` envia os trechos recuperados ao endpoint externo do operador — minimização: só os trechos recuperados (não o corpus inteiro), https obrigatório, aviso ao operador no README/`llm.py`; a decisão de usar endpoint externo com corpus sensível é do operador (base legal/RIPD dele) |
 | 30 | Webhook replay/pagamento | N/A | superfície inexistente neste repo (pagamento) — nunca por improbabilidade |
 | 31 | Race/TOCTOU | N/A | superfície inexistente neste repo (auth/backend) — nunca por improbabilidade |
 | 32 | DNS takeover/email spoof | aplicável | controles da baseline + evidência em CI (ver acima) |

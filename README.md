@@ -89,11 +89,18 @@ DOCS_RESPONDE_API_KEY=... DOCS_RESPONDE_MODELO=... \
   uv run docs-responde perguntar --docs examples/politicas "Como solicito férias?"
 ```
 
-O documento é tratado como **dado**, nunca instrução (OWASP LLM01). A
-saída do modelo é validada em código: sem citação, ou com citação fora
-das fontes recuperadas, a redação é descartada e a resposta extrativa
-assume (OWASP LLM05). URL do provedor: https obrigatório (http só em
-localhost, para o Ollama).
+O documento é tratado como **dado**, nunca instrução (OWASP LLM01) — as
+marcas do bloco de dado dentro do documento são neutralizadas. A saída
+do modelo é validada em código **frase a frase**: cada frase precisa
+citar fonte recuperada e todo número precisa constar da fonte citada;
+qualquer desvio descarta a redação e a resposta extrativa assume (OWASP
+LLM05). URL do provedor: https obrigatório (http só em localhost, para o
+Ollama) e redirect nunca é seguido (a chave não vaza para outro host).
+
+> **Privacidade (LGPD):** no provedor `generico`, os trechos recuperados
+> dos seus documentos são enviados ao endpoint externo configurado. Se o
+> corpus tem dado pessoal ou sigiloso, use o modo extrativo (padrão) ou o
+> Ollama local — ou assuma formalmente esse compartilhamento.
 
 ## Arquitetura
 
@@ -126,7 +133,7 @@ uv run bandit -r src
   Scorecard, ZAP DAST semanal e lockfile de Actions verificado.
 - Demo com CSP restritiva, frame-buster e texto do usuário só via
   `textContent` (sem `innerHTML`).
-- **Canary token (A49):** tripwire de detecção — https://canarytokens.com/images/xy3goelywpe2t4764408h0f4l/submit.aspx — se alguém acessar essa URL, um alerta vai para o e-mail de monitoramento do mantenedor.
+- **Canary token (A49):** tripwire de detecção — https://canarytokens.com/images/xy3goelywpe2t4764408h0f4l/submit.aspx, — se alguém acessar essa URL, um alerta vai para o e-mail de monitoramento do mantenedor.
 - Relato de vulnerabilidade: ver [`SECURITY.md`](SECURITY.md) e o
   [`THREAT-MODEL.md`](THREAT-MODEL.md).
 
@@ -137,3 +144,6 @@ MIT — ver [`LICENSE`](LICENSE).
 ---
 
 IA Aplicada · Dados · Cloud · LGPD · Cybersecurity
+
+
+Matriz de camadas de testes (baseline A65): [docs/MATRIZ-TESTES.md](docs/MATRIZ-TESTES.md).
