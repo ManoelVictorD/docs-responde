@@ -227,9 +227,19 @@ def test_validar_url_aceita_https_e_localhost(url):
     assert not llm._validar_url(url).endswith("/")
 
 
+def _citacao_ferias_30(fontes):
+    # A validação confere cada número contra o texto da fonte citada
+    # (auditoria 14/12): fontes[0] para "férias" é o trecho de férias
+    # coletivas, que não contém "30" — citar esse trecho para afirmar
+    # "30 dias" é rejeitado, corretamente. A citação válida para o
+    # número é a do trecho que de fato o contém.
+    fonte = next(r for r in fontes if "30 dias corridos" in r.trecho.texto)
+    return fonte.trecho.citacao
+
+
 def test_validar_redacao_teto_de_tamanho_e_citacao_mista(assistente):
     fontes = assistente.indice.buscar("férias")
-    citacao = fontes[0].trecho.citacao
+    citacao = _citacao_ferias_30(fontes)
     assert (
         llm.validar_redacao(f"Resposta {citacao} [inventada.md · X · linhas 1–2]", fontes) is None
     )
@@ -252,7 +262,7 @@ def test_redigir_provedor_desconhecido_e_generico_sem_env_caem_para_extrativo(
 
 def test_redigir_ollama_aceita_so_com_citacao_real(monkeypatch, assistente):
     fontes = assistente.indice.buscar("férias")
-    citacao = fontes[0].trecho.citacao
+    citacao = _citacao_ferias_30(fontes)
     monkeypatch.setenv("DOCS_RESPONDE_PROVEDOR", "ollama")
     monkeypatch.setattr(
         llm, "_post_json", lambda *a, **k: {"message": {"content": f"30 dias. {citacao}"}}
