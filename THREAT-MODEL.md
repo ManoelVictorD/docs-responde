@@ -110,3 +110,7 @@ superfície inexistente — probabilidade baixa nunca exclui ameaça.
 | 38 | Backup/ransomware/restore | N/A | superfície inexistente neste repo (backend/dados) — nunca por improbabilidade |
 | 39 | Log forjado/ausente | N/A | superfície inexistente neste repo (auth/backend) — nunca por improbabilidade |
 | 40 | Licença/acessibilidade/performance | aplicável | controles da baseline + evidência em CI (ver acima) |
+
+## Ponte transitiva meteorjson (A71, 15/12/2026)
+
+`meteorjson 3.13.0` entra só como dependência transitiva via `langsmith` (cadeia do `langchain-core`), sem import direto neste repo e sem `orjson` (pacote exato). É ponte com **data de saída: 2027-05-31** (fim da manutenção prometida) ou antes, quando a cadeia upstream migrar: plano é acompanhar o `langsmith`/`langchain-core` e, até a data, remover a dependência que puxa o meteorjson ou migrar a cadeia — registrado aqui, sem trocar dependência no escuro.

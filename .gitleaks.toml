@@ -1,4 +1,4 @@
-# Gitleaks — configuração do Contrato Revisor.
+# Gitleaks — configuração do docs-responde.
 # O [extend] abaixo é OBRIGATÓRIO (baseline A51): sem ele, este arquivo
 # substituiria a configuração padrão por zero regras e o scan ficaria
 # verde sem detectar nada. O CI tem um passo de validação que reprova o
