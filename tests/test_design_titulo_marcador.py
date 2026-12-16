@@ -11,7 +11,7 @@ CSS = (Path(__file__).resolve().parents[1] / "docs" / "styles.css").read_text(en
 
 
 def test_marcador_integral_sem_gradiente_parcial():
-    linha = next(l for l in CSS.splitlines() if l.startswith(".marcador"))
+    linha = next(item for item in CSS.splitlines() if item.startswith(".marcador"))
     assert "linear-gradient" not in linha
     assert "background: var(--marcador)" in linha
     assert "color: var(--tinta)" in linha
