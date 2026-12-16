@@ -60,3 +60,11 @@ addopts = "-q"
 
 [tool.bandit]
 exclude_dirs = ["tests"]
+
+[tool.coverage.run]
+source = ["src/docs_responde"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 95
+show_missing = true
