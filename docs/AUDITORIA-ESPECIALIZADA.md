@@ -36,3 +36,14 @@ parecidos e diferenciação em `docs/DESIGN.md`.
 | AUD-01 Design/personalidade | PASSA | Motivo próprio (documento com marca-texto amarelo) na folha de contato 03; vizinhos nomeados em `docs/DESIGN.md` com diferenciação de motivo/composição/cabeçalho; sem hero gradiente genérico nem emoji-iconografia como estrutura. |
 | AUD-03 UX/responsivo | PASSA | Roteiro nos 3 viewports (carga, foco de teclado, rolagem e retorno): desktop: HTTP 200, 11 elementos interativos, foco de teclado em BUTTON:Perguntar aos documentos, overflow 0px, erros de console 0; tablet: HTTP 200, 11 elementos interativos, foco de teclado em BUTTON:Perguntar aos documentos, overflow 0px, erros de console 0; mobile: HTTP 200, 11 elementos interativos, foco de teclado em BUTTON:Perguntar aos documentos, overflow 0px, erros de console 0. Captura pós-correção: desktop: overflow 0px, erros de console 0; tablet: overflow 0px, erros de console 0; mobile: overflow 0px, erros de console 0. |
 | AUD-08 Arsenal aplicado | PASSA | Cadeia referência→decisão→evidência em `docs/DESIGN.md` (baseline A92–A106, WCAG 2.2 AA, material do domínio; dashboard genérico rejeitado com motivo). |
+
+## Matriz de cobertura e estudo aplicado — fechamento 17/12/2026 (A107–A109)
+
+| Item | Contemplado | Inserido agora |
+|---|---|---|
+| Design/QA visual 3 viewports (1440/768/390), axe critical/serious, console-zero, regressão visual com baseline versionada | identidade e personalidade do domínio preservadas | `scripts/qa-visual.mjs` + job `qa-visual` no CI reprovando overflow/axe/console/diff; screenshots olhados desktop/tablet/mobile |
+| Estados carregando/vazio/erro | vazio/erro do domínio onde já existiam | skeleton carregando real (role=status) + vazio/erro com próxima ação/recuperação, exercitados no navegador pelo qa-visual |
+| Higiene de código (A107) | ruff lint+format + mypy no CI, sem monolito >800 | TODO órfão e monolito >800 conferidos nesta passada (nenhum sem dono/justificativa) |
+| Testes antecipatórios (A109) | suíte existente preservada | metamórfico (documento extra relevante nunca reduz cobertura do tema), golden (pergunta de férias cita fonte) e combinatorial/prompt injection (instrução no documento não vira resposta) em tests/test_antecipatorios.py |
+
+Cadeia referência→decisão→evidência: referência — arsenal IA Aplicada/RAG (BM25 auditável, citação de fonte, anti-alucinação) + arsenal UI/UX (a11yproject); decisão — marcador amarelo/documento preservados; skeleton de indexação, vazio/recusa sem fonte e erro de pergunta vazia com foco; typecheck mypy inserido; evidência — qa-visual 3 viewports (axe, overflow, console-zero, estados), screenshots olhados, baselines tests/visual-baselines/, mypy limpo.

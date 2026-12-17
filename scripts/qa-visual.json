@@ -1,0 +1,38 @@
+{
+  "dir": "docs",
+  "base": "/",
+  "toolsDir": "tools-elevacao",
+  "entry": "index.html",
+  "baselineDir": "tests/visual-baselines",
+  "maxDiffRatio": 0.045,
+  "settleMs": 900,
+  "esperarTexto": "Pergunte aos documentos",
+  "estados": {
+    "bloquear": [
+      "app\\.js"
+    ],
+    "vazio": {
+      "acoes": [
+        {
+          "preencher": [
+            "#pergunta",
+            "Qual é a capital da França?"
+          ]
+        },
+        {
+          "clicar": "#botao-perguntar"
+        }
+      ],
+      "esperarTexto": "Não encontrei essa informação"
+    },
+    "erro": {
+      "acoes": [
+        {
+          "clicar": "#botao-perguntar"
+        }
+      ],
+      "esperarTexto": "Erro: escreva uma pergunta"
+    }
+  },
+  "nota": "fechamento 17/12/2026: baselines 1440/768/390 conferidas visualmente; teto diff 4,5% cross-env registrado; axe critical/serious e console-zero reprovam"
+}

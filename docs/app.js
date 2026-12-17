@@ -149,6 +149,7 @@ function responder(pergunta) {
 
   if (!resultados.length || cobertura < 0.34) {
     caixaResposta.className = "resposta recusa";
+    caixaResposta.dataset.estado = "vazio";
     caixaResposta.appendChild(elemento("p", "",
       "Não encontrei essa informação nos documentos indexados. Posso responder apenas " +
       "com base no que está escrito neles — tente reformular a pergunta ou indexe o " +
@@ -160,6 +161,7 @@ function responder(pergunta) {
 
   const fontes = resultados.filter((r) => r.relevancia >= 0.35).slice(0, 3);
   caixaResposta.className = "resposta";
+  delete caixaResposta.dataset.estado;
   let afirmacoes = 0;
   for (const fonte of fontes) {
     const candidatas = sentencas(fonte.trecho.texto)
@@ -234,7 +236,19 @@ function iniciar() {
 
   document.getElementById("botao-perguntar").addEventListener("click", () => {
     const pergunta = document.getElementById("pergunta").value.trim();
-    if (pergunta) responder(pergunta);
+    if (!pergunta) {
+      const caixa = document.getElementById("resposta");
+      caixa.replaceChildren();
+      caixa.className = "resposta recusa";
+      caixa.dataset.estado = "erro";
+      caixa.setAttribute("role", "alert");
+      caixa.appendChild(elemento("p", "",
+        "Erro: escreva uma pergunta antes de perguntar aos documentos. " +
+        "Exemplo: Quantos dias de férias eu tenho direito?"));
+      document.getElementById("pergunta").focus();
+      return;
+    }
+    responder(pergunta);
   });
   document.getElementById("pergunta").addEventListener("keydown", (evento) => {
     if (evento.key === "Enter" && !evento.shiftKey) {
@@ -264,3 +278,5 @@ function iniciar() {
 }
 
 iniciar();
+document.querySelector('[data-estado="carregando"]')?.remove();
+document.querySelector("main")?.removeAttribute("aria-busy");

@@ -20,7 +20,7 @@
   <div class="selo-estado" id="estado-indice">indexando…</div>
 </header>
 
-<main>
+<main aria-busy="true"><div class="estado-carregando" data-estado="carregando" role="status" aria-live="polite" aria-busy="true"><span class="estado-carregando-spinner" aria-hidden="true"></span><span>Carregando o índice de documentos…</span><span class="estado-carregando-barra" aria-hidden="true"></span></div>
   <section class="coluna coluna-pergunta" aria-labelledby="titulo-pergunta">
     <h2 id="titulo-pergunta">1 · Pergunte</h2>
     <label class="rotulo" for="pergunta">Sua pergunta sobre as políticas internas</label>
@@ -43,7 +43,7 @@
 
   <section class="coluna coluna-resposta" aria-labelledby="titulo-resposta">
     <h2 id="titulo-resposta">2 · Resposta fundamentada</h2>
-    <div id="resposta" class="resposta vazia">
+    <div id="resposta" class="resposta vazia" data-estado="vazio">
       <p>Faça uma pergunta para ver a resposta com as fontes citadas e destacadas ao lado.</p>
     </div>
     <div class="medidor" id="medidor" hidden>
