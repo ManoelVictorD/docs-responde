@@ -33,3 +33,5 @@ Thumbs.db
 resposta.md
 resposta.json
 qa-visual-actual/
+.mypy_cache/
+.ruff_cache/
