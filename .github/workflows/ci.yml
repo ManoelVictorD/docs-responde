@@ -11,6 +11,9 @@ on:
   schedule:
     - cron: "0 7 * * 1" # segunda-feira, 07:00 UTC — varredura semanal
   workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -302,7 +305,7 @@ jobs:
           node-version: 24.24.0
           cache: npm
           cache-dependency-path: tools-elevacao/package-lock.json
-      - run: npm ci
+      - run: npm ci --ignore-scripts
         working-directory: tools-elevacao
       - name: Confirmar Chrome pré-instalado no runner
         run: |
@@ -328,7 +331,7 @@ jobs:
           cache: npm
           cache-dependency-path: tools-elevacao/package-lock.json
       - name: Instalar dependências
-        run: npm ci
+        run: npm ci --ignore-scripts
         working-directory: tools-elevacao
       - name: Confirmar Chrome pré-instalado no runner
         run: |
