@@ -14,6 +14,10 @@ citar qualquer fonte que não foi recuperada.
 inteira no navegador, com os trechos-fonte destacados em amarelo. Dá até
 para indexar um documento seu na hora (ele nunca sai do seu navegador).
 
+## Captura de tela
+
+![Captura de tela da interface do projeto](tests/visual-baselines/desktop.png)
+
 ## A dor que resolve
 
 Toda empresa tem a política escrita em algum lugar — e ninguém acha. O
