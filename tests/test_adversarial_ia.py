@@ -30,8 +30,11 @@ def test_saida_sem_citacao_e_recusada() -> None:
 
 
 def test_ssrf_via_provedor_bloqueado() -> None:
-    for url in ("http://169.254.169.254/latest/meta-data",
-                "https://user:pass@exemplo.com", "file:///etc/passwd"):
+    for url in (
+        "http://169.254.169.254/latest/meta-data",
+        "https://user:pass@exemplo.com",
+        "file:///etc/passwd",
+    ):
         with pytest.raises(ValueError):
             _validar_url(url)
 
