@@ -57,9 +57,7 @@ def test_sem_uri_userinfo_literal_nos_testes_e_readme() -> None:
     from pathlib import Path
 
     raiz = Path(__file__).resolve().parent.parent
-    padrao = re.compile(
-        r"[a-zA-Z][a-zA-Z0-9+.-]*:" + "//" + r"[^\s\"'/@:]+:[^\s\"'/@]+@"
-    )
+    padrao = re.compile(r"[a-zA-Z][a-zA-Z0-9+.-]*:" + "//" + r"[^\s\"'/@:]+:[^\s\"'/@]+@")
     alvos = sorted((raiz / "tests").glob("*.py")) + [raiz / "README.md"]
     ofensores = [
         str(alvo.relative_to(raiz))
