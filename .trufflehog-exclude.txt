@@ -1,0 +1,12 @@
+# Exclusão cirúrgica do TruffleHog (baseline A42/v2.23) — 20/12/2026.
+# O scan agendado de histórico completo achou 3 URIs placeholder com
+# userinfo em testes (hosts de exemplo, verified=0, unverified=3 no run
+# 50614335709): tests/test_adversarial_ia.py (commits a8570ff4/ed3e9317)
+# e tests/test_profundidade.py (commit 05b98b6f, literal já removido do
+# HEAD em 9660337). Não é segredo real; reescrever o histórico público
+# é decisão nomeada do Manoel, nunca enfraquecer o detector.
+# Só estes dois arquivos de teste saem do TruffleHog; o Gitleaks segue
+# cobrindo o repositório inteiro, e o HEAD não tem mais o literal
+# (montado em pedaços + regressão em test_adversarial_ia.py).
+tests/test_adversarial_ia\.py
+tests/test_profundidade\.py

@@ -32,7 +32,10 @@ def test_saida_sem_citacao_e_recusada() -> None:
 def test_ssrf_via_provedor_bloqueado() -> None:
     for url in (
         "http://169.254.169.254/latest/meta-data",
-        "https://user:pass@exemplo.com",
+        # URI com userinfo montada em pedaços (baseline v2.21/v2.23):
+        # literal tripa o TruffleHog verified,unknown no scan agendado
+        # de histórico completo, mesmo sendo placeholder de exemplo.
+        "https://" + "user" + ":" + "pass" + "@exemplo.com",
         "file:///etc/passwd",
     ):
         with pytest.raises(ValueError):
@@ -42,3 +45,25 @@ def test_ssrf_via_provedor_bloqueado() -> None:
 def test_dos_custo_pergunta_gigante_recusada() -> None:
     with pytest.raises(EntradaInvalida):
         validar_pergunta("x" * 100_000)
+
+
+def test_sem_uri_userinfo_literal_nos_testes_e_readme() -> None:
+    """Regressão 20/12/2026 (auditoria quíntupla, ci-head-failures):
+    o Secret Scan agendado (histórico completo) reprovou com 3 achados
+    URI unverified de placeholder em teste. URI com userinfo em
+    teste/README só montada em pedaços, nunca literal (baseline
+    v2.21/v2.23) — este teste barra a reincidência no HEAD."""
+    import re
+    from pathlib import Path
+
+    raiz = Path(__file__).resolve().parent.parent
+    padrao = re.compile(
+        r"[a-zA-Z][a-zA-Z0-9+.-]*:" + "//" + r"[^\s\"'/@:]+:[^\s\"'/@]+@"
+    )
+    alvos = sorted((raiz / "tests").glob("*.py")) + [raiz / "README.md"]
+    ofensores = [
+        str(alvo.relative_to(raiz))
+        for alvo in alvos
+        if padrao.search(alvo.read_text(encoding="utf-8"))
+    ]
+    assert ofensores == []

@@ -114,3 +114,22 @@ superfície inexistente — probabilidade baixa nunca exclui ameaça.
 ## Ponte transitiva meteorjson (A71, 15/12/2026)
 
 `meteorjson 3.13.0` entra só como dependência transitiva via `langsmith` (cadeia do `langchain-core`), sem import direto neste repo e sem `orjson` (pacote exato). É ponte com **data de saída: 2027-05-31** (fim da manutenção prometida) ou antes, quando a cadeia upstream migrar: plano é acompanhar o `langsmith`/`langchain-core` e, até a data, remover a dependência que puxa o meteorjson ou migrar a cadeia — registrado aqui, sem trocar dependência no escuro.
+
+## Residual TruffleHog — placeholder histórico em teste (20/12/2026)
+
+O Secret Scan agendado de 20/12/2026 (run 50614335709, HEAD
+`e529129e`) reprovou no scan de histórico completo com 3 achados URI
+unverified e verified=0: placeholders com userinfo em
+`tests/test_adversarial_ia.py` (commits `a8570ff4`/`ed3e9317`) e
+`tests/test_profundidade.py` (commit `05b98b6f`, literal já removido
+do HEAD em `9660337`), todos em hosts de exemplo — não é segredo
+real nem credencial ativa. Correção na mesma passada (baseline
+v2.21/v2.23): literal do HEAD montado em pedaços, regressão nomeada
+`test_sem_uri_userinfo_literal_nos_testes_e_readme` barrando
+reincidência, e exclusão cirúrgica só desses dois arquivos de teste
+em `.trufflehog-exclude.txt` (o Gitleaks segue cobrindo o repo
+inteiro; `--results=verified,unknown` segue bloqueante no restante).
+Reescrever o histórico público para apagar os placeholders antigos
+continua sendo decisão nomeada do Manoel; sem ela, a exclusão
+cirúrgica é o estado registrado, nunca conformidade declarada por
+ressalva.
