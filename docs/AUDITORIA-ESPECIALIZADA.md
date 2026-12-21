@@ -116,3 +116,42 @@ deste commit, conferida na auditoria quíntupla de 21/12.
 |---|---|---|
 | AUD-04 Acessibilidade/performance | PASSA | CLS local 0 nas 5 larguras (3 repetições cada); CLS ao vivo antigo 0,213/0,218 era do índice pré-correção servido por deploy encalhado. |
 | AUD-09 Cético independente | PASSA | Refutação reproduzida (deploy falho + filtro de caminho), causa corrigida na raiz e regressão nomeada; re-verificação na Pages ao vivo após o deploy. |
+
+## Refutação do cético AUD-09 e re-verificação: 2026-12-21 (deploy Pages encalhado)
+
+O cético independente (AUD-09) refutou o PASSA de AUD-04 deste repo:
+a correção de CLS estava no HEAD remoto `64cfd4e`, mas a Pages viva
+servia o index antigo (4.566 bytes, selo "indexando...", 2 botões,
+CLS ao vivo 0,213 em 320px e 0,207 em 390px), enquanto o clone do
+HEAD tinha 9.138 bytes pré-renderizados e CLS local 0.
+
+Causa raiz provada pela API do GitHub: o run de Pages nº 15
+(50768351432), do commit de correção `b62c3b8`, falhou no passo
+`deploy-pages` com erro transitório de metadados do artefato
+("No artifacts named github-pages were found for this workflow
+run"), apesar do upload do artefato bem-sucedido. O commit
+seguinte (`64cfd4e`, remoção de cache) não tocava `docs/**`, o
+filtro de caminho do gatilho não redisparou o deploy e a Pages
+ficou encalhada na versão de 19/12/2026. A fonte da Pages estava
+correta (build por workflow); não era cache de navegador nem
+branch errada.
+
+Correção na mesma passada: deploy redisparado por
+`workflow_dispatch` na main (run nº 16, 50778973397, sucesso) e
+trava contra recorrência em `.github/workflows/pages.yml`: o
+gatilho de push na main não tem mais filtro de caminho, então
+qualquer commit seguinte republica `docs/` e desencalha um deploy
+que tenha falhado por erro transitório. Regressão nomeada:
+`tests/test_pages_deploy_sem_encalhe.py`.
+
+Re-verificação ao vivo após o deploy: index servido com 9.138
+bytes, idêntico ao do HEAD, selo "12 trechos indexados · busca
+local", 12 trechos e 7 botões (5 de sugestão). CLS medido ao vivo
+e no espelho local, 3 execuções por largura: 0 em 320, 390, 768 e
+1440px; overflow horizontal 0; console limpo. CI e Pages
+re-verificados no HEAD resultante desta seção.
+
+| Auditor | Veredito | Evidência |
+|---|---|---|
+| AUD-04 Acessibilidade/performance | PASSA | CLS ao vivo 0,213/0,207 (320/390px) antes do deploy; 0 nas quatro larguras depois, teto 0,1. |
+| AUD-09 Cético independente | PASSA | Refutação registrada, causa raiz provada (run 15 falho), deploy refeito (run 16) e prova viva refeita byte a byte contra o HEAD. |
