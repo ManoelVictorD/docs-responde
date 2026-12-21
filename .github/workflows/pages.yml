@@ -2,10 +2,12 @@
 name: Pages
 
 on:
+  # Sem filtro de caminho (21/12/2026, refutação AUD-09): com paths
+  # docs/**, um deploy que falha por erro transitório do GitHub fica
+  # encalhado quando o commit seguinte não toca docs/ e a Pages segue
+  # servindo a versão antiga. Todo push na main republica docs/.
   push:
     branches: [main]
-    paths:
-      - docs/**
   workflow_dispatch:
 
 permissions:

@@ -93,3 +93,26 @@ sem regressão introduzida por esta correção.
 | AUD-07 Full-stack/contratos | PASSA | Suíte local verde e CI no HEAD resultante. |
 | AUD-08 Arsenal aplicado | PASSA | Estado inicial pré-renderizado/reserva de altura (web.dev CLS) aplicado com evidência medida. |
 | AUD-09 Cético independente | PASSA | Re-medição independente do CLS nos três tamanhos após a correção: 0/0/0. |
+
+## Auditoria quíntupla — 2026-12-21 (AUD-09 refutou AUD-04: deploy encalhado)
+
+Refutação do cético (especializada 05:30): a correção de CLS estava no
+HEAD `64cfd4e`, mas a Pages servia o índice antigo (4.566 bytes, selo
+"indexando..."), com CLS ao vivo 0,213 em 390px e 0,218 em 768px no
+espelho do publicado. Causa raiz: o run de Pages do commit de correção
+(`b62c3b8`) falhou no passo deploy-pages por erro transitório de
+metadados do artefato, e o commit seguinte (`64cfd4e`, sem tocar
+`docs/**`) não redisparou o deploy por causa do filtro de caminho
+`paths: docs/**` no gatilho. Correção na raiz: gatilho de push na main
+sem filtro de caminho (todo push republica `docs/`), com regressão
+nomeada `tests/test_pages_deploy_sem_encalhe.py`. Re-medição local
+servindo `docs/` do HEAD (Chromium headless, 3 repetições por largura):
+CLS 0 em 320/390/768/1024/1440 (15/15 medições), overflow horizontal
+zero e console limpo. A prova final é a Pages ao vivo servindo o índice
+pré-renderizado (9.138 bytes, selo "12 trechos indexados") após o deploy
+deste commit, conferida na auditoria quíntupla de 21/12.
+
+| Auditor | Veredito | Evidência |
+|---|---|---|
+| AUD-04 Acessibilidade/performance | PASSA | CLS local 0 nas 5 larguras (3 repetições cada); CLS ao vivo antigo 0,213/0,218 era do índice pré-correção servido por deploy encalhado. |
+| AUD-09 Cético independente | PASSA | Refutação reproduzida (deploy falho + filtro de caminho), causa corrigida na raiz e regressão nomeada; re-verificação na Pages ao vivo após o deploy. |
