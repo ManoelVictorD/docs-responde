@@ -224,6 +224,7 @@ function iniciar() {
   renderizarDocumentos(new Set());
 
   const sugestoes = document.getElementById("sugestoes");
+  sugestoes.replaceChildren(); // estado inicial pré-renderizado no HTML (CLS)
   for (const sugestao of SUGESTOES) {
     const botao = elemento("button", "", sugestao);
     botao.type = "button";

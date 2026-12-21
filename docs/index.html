@@ -23,7 +23,7 @@
     <h1>Docs <span class="marcador">Responde</span></h1>
     <p class="subtitulo">Pergunte aos documentos da empresa. Cada resposta cita a fonte — e sem base documental, ele se recusa a inventar.</p>
   </div>
-  <div class="selo-estado" id="estado-indice">indexando…</div>
+  <div class="selo-estado" id="estado-indice">12 trechos indexados · busca local</div>
 </header>
 
 <main id="conteudo" aria-busy="true"><div class="estado-carregando" data-estado="carregando" role="status" aria-live="polite" aria-busy="true"><span class="estado-carregando-spinner" aria-hidden="true"></span><span>Carregando o índice de documentos…</span><span class="estado-carregando-barra" aria-hidden="true"></span></div>
@@ -35,7 +35,13 @@
       <button id="botao-perguntar" type="button">Perguntar aos documentos</button>
     </div>
     <p class="rotulo">Experimente também:</p>
-    <div class="sugestoes" id="sugestoes"></div>
+    <div class="sugestoes" id="sugestoes">
+      <button type="button">Quantos dias de férias eu tenho direito?</button>
+      <button type="button">Como peço reembolso de uma despesa?</button>
+      <button type="button">Qual o limite de alimentação em viagem?</button>
+      <button type="button">Qual o tamanho mínimo da senha corporativa?</button>
+      <button type="button">Qual é o plano de saúde oferecido pela empresa?</button>
+    </div>
     <details class="adicionar">
       <summary>Indexar um documento seu (fica só no seu navegador)</summary>
       <label class="rotulo" for="novo-nome">Nome do documento</label>
@@ -63,7 +69,26 @@
 
   <section class="coluna coluna-docs" aria-labelledby="titulo-docs">
     <h2 id="titulo-docs">3 · Documentos indexados</h2>
-    <div id="documentos"></div>
+    <div id="documentos">
+    <div class="documento"><h3>politica-de-ferias.md</h3>
+      <div class="trecho" id="trecho-0"><span class="secao">Direito e período</span><p>Todo colaborador tem direito a 30 dias corridos de férias após completar 12 meses de trabalho. As férias podem ser divididas em até três períodos, desde que um deles tenha no mínimo 14 dias corridos e os demais no mínimo 5 dias corridos cada.</p></div>
+      <div class="trecho" id="trecho-1"><span class="secao">Como solicitar</span><p>A solicitação de férias deve ser feita no sistema interno com pelo menos 30 dias de antecedência em relação à data de início pretendida. O gestor direto aprova ou propõe nova data em até 5 dias úteis após a solicitação.</p></div>
+      <div class="trecho" id="trecho-2"><span class="secao">Pagamento e abono</span><p>O pagamento das férias, acrescido do terço constitucional, é feito até 2 dias antes do início do período. O colaborador pode converter até um terço das férias em abono pecuniário, desde que solicite com 15 dias de antecedência do fim do período aquisitivo.</p></div>
+      <div class="trecho" id="trecho-3"><span class="secao">Férias coletivas</span><p>A empresa pode conceder férias coletivas entre 20 de dezembro e 5 de janeiro, comunicando os colaboradores com pelo menos 45 dias de antecedência.</p></div>
+    </div>
+    <div class="documento"><h3>politica-de-reembolso.md</h3>
+      <div class="trecho" id="trecho-4"><span class="secao">Despesas reembolsáveis</span><p>São reembolsáveis despesas de transporte, alimentação em viagem a trabalho, hospedagem e materiais de escritório previamente aprovados. Despesas pessoais, multas de trânsito e bebidas alcoólicas não são reembolsáveis em nenhuma hipótese.</p></div>
+      <div class="trecho" id="trecho-5"><span class="secao">Como pedir reembolso</span><p>O pedido de reembolso é feito no sistema financeiro em até 10 dias corridos após a despesa, anexando a nota fiscal ou o recibo legível. Pedidos sem comprovante são recusados automaticamente pelo sistema.</p></div>
+      <div class="trecho" id="trecho-6"><span class="secao">Prazos e limites</span><p>O reembolso aprovado é pago em até 7 dias úteis após a aprovação do gestor. O limite de alimentação em viagem é de 120 reais por dia, e o limite de hospedagem é de 450 reais por diária, salvo aprovação prévia da diretoria.</p></div>
+      <div class="trecho" id="trecho-7"><span class="secao">Viagens</span><p>Viagens a trabalho precisam de aprovação prévia do gestor com pelo menos 7 dias de antecedência. Passagens aéreas são compradas exclusivamente pela área administrativa.</p></div>
+    </div>
+    <div class="documento"><h3>politica-de-seguranca-da-informacao.md</h3>
+      <div class="trecho" id="trecho-8"><span class="secao">Senhas e acesso</span><p>Toda conta corporativa deve usar senha com no mínimo 14 caracteres e autenticação em dois fatores ativada. Senhas nunca devem ser compartilhadas, anotadas em papel ou reutilizadas de contas pessoais.</p></div>
+      <div class="trecho" id="trecho-9"><span class="secao">Dados pessoais e LGPD</span><p>Dados pessoais de clientes só podem ser acessados por colaboradores com necessidade comprovada de trabalho. Qualquer suspeita de vazamento de dados deve ser comunicada ao encarregado de dados em até 24 horas após a descoberta.</p></div>
+      <div class="trecho" id="trecho-10"><span class="secao">Equipamentos e trabalho remoto</span><p>O notebook corporativo deve permanecer com criptografia de disco ativada e bloqueio automático de tela em 5 minutos. É proibido armazenar documentos internos em serviços pessoais de nuvem ou enviar documentos internos para ferramentas externas de inteligência artificial sem aprovação da área de segurança.</p></div>
+      <div class="trecho" id="trecho-11"><span class="secao">Incidentes</span><p>Incidentes de segurança, como e-mail de phishing clicado ou equipamento perdido, devem ser reportados imediatamente no canal interno de incidentes. Nenhum colaborador será punido por reportar um incidente de boa-fé.</p></div>
+    </div>
+    </div>
   </section>
 </main>
 
