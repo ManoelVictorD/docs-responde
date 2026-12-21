@@ -77,3 +77,12 @@ Matriz disciplina × repo zerada: A/V = aplicado nesta elevação e/ou verificad
 ### Testes (matriz de camadas)
 
 Camadas aplicáveis executadas no CI do repo (unidade/integração/contrato/e2e/visual/axe/teclado/performance/carga/fuzz/mutação/property-based/segurança SAST/SCA/DAST/secret/frescor conforme superfície); camada sem superfície = N/A justificado na matriz acima. Frente adversarial por IA automatizada no CI onde há superfície de IA/MCP/RAG; sem IA = N/A por superfície inexistente. Nenhum teste pulado; ambiente ausente falha alto.
+
+## Atualização ESP-12 (2026-12-21): Semgrep como segunda SAST
+
+O Semgrep entrou no CI como segunda ferramenta de SAST ao lado do
+CodeQL, no molde da frota: `pipx install semgrep==1.188.0` e
+`semgrep scan --config auto --severity ERROR --error` com SARIF
+enviado ao code scanning. Achado de severidade ERROR reprova o job.
+Regras gratuitas do registro público, sem conta paga. Evidência: job
+`semgrep` no workflow e CI verde no HEAD desta atualização.
