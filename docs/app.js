@@ -152,7 +152,7 @@ function responder(pergunta) {
     caixaResposta.dataset.estado = "vazio";
     caixaResposta.appendChild(elemento("p", "",
       "Não encontrei essa informação nos documentos indexados. Posso responder apenas " +
-      "com base no que está escrito neles — tente reformular a pergunta ou indexe o " +
+      "com base no que está escrito neles, tente reformular a pergunta ou indexe o " +
       "documento que trata do assunto. (É a trava anti-alucinação: sem fonte, sem resposta.)"));
     medidor.hidden = true;
     renderizarDocumentos(new Set());
