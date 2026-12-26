@@ -86,3 +86,32 @@ CodeQL, no molde da frota: `pipx install semgrep==1.188.0` e
 enviado ao code scanning. Achado de severidade ERROR reprova o job.
 Regras gratuitas do registro público, sem conta paga. Evidência: job
 `semgrep` no workflow e CI verde no HEAD desta atualização.
+## Passada ESP-08 a ESP-14 (2026-12-26)
+
+- ESP-08 desktop: N/A. CLI Python e demonstração estática, sem
+  Electron e sem cliente desktop decidindo certificado TLS. A chamada
+  opcional ao modelo valida URL e recusa redirecionamento em `llm.py`.
+- ESP-09 IoT: N/A. Sem firmware ou dispositivo; documentos indexados
+  são arquivos, não hardware.
+- ESP-10 cloud e SRE: PASSA. Orçamento de erro em `docs/SLO.md` com
+  janela de 30 dias e parada de mudanças de recuperação e redação.
+- ESP-11 ofensiva: N/A. Sem servidor ou API própria para refletir
+  origem; a CLI não abre porta e a demonstração é estática.
+- ESP-12 defensiva e AppSec (SSDF PW.7): PASSA, decisão abaixo.
+- ESP-13 privacidade: PASSA. Registro do art. 37 em `PRIVACY.md` com
+  indexação, resposta local e modelo opcional configurado pelo operador.
+- ESP-14 QA: PASSA. `tests/test_transicao_estado_esp14.py` atravessa
+  respondida e recusada conforme a base documental, 5 de 5 transições
+  do modelo, incluindo pergunta fora do tema recusada sem fonte.
+
+### Revisão por tipo de mudança (PW.7)
+
+| Mudança | Revisão legível | Análise automatizada existente |
+|---|---|---|
+| Recuperação e limiar de cobertura | Perguntas de prova lidas com a fonte ao lado | Pytest, Ruff, mypy e Bandit |
+| Redação e provedor de modelo | Resposta conferida citação a citação | Testes adversariais de IA e Semgrep |
+| Ingestão de documentos | Formato hostil pensado antes do código | Fuzz, CodeQL e Gitleaks |
+| Dependência | Diff do `uv.lock` lido por inteiro | pip-audit e revisão de dependências |
+
+Achados da passada: nenhuma resposta sem citação no caminho lido;
+lacunas eram de registro e de transição, fechadas nesta passada.
